@@ -3,7 +3,7 @@ Kullanım: build_site.py [--mirror]   (--mirror: NOAA ve GHEC kopyalarını indi
 
 Kopyası alınanlar yalnızca yeniden dağıtıma açık olanlardır: NOAA (kamu malı) ve GEM GHEC (CC BY-SA 3.0).
 İndirme başarısız olursa yayındaki son kopya, kendi tarihiyle korunur."""
-import sys, os, json, time, shutil, datetime, urllib.request
+import sys, os, re, json, time, shutil, datetime, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = ROOT+'/dist/site'; URL = 'https://mrbrkers.github.io/gei-android/'
 V = json.load(open(ROOT+'/version.json'))
 shutil.rmtree(OUT, ignore_errors=True); shutil.copytree(ROOT+'/web', OUT); shutil.copytree(ROOT+'/site', OUT, dirs_exist_ok=True)
@@ -24,8 +24,10 @@ def sub(s, a, b):
 h = open(OUT+'/index.html').read()
 h = sub(h, '<link rel="stylesheet" href="app.css">', HEAD); h = sub(h, 'worker-src blob:; connect-src ', "worker-src 'self' blob:; manifest-src 'self'; connect-src 'self' ")
 h = sub(h, '<script src="js/app.js"></script>', '<script src="js/app.js"></script>\n<script src="site.js"></script>\n<noscript>GEI needs JavaScript to draw the globe.</noscript>')
+TAG = V['name']+'-'+os.environ.get('GITHUB_RUN_NUMBER', '0')
+h = re.sub(r'((?:src|href)="(?:js|data)/[\w.]+\.js|(?:src|href)="(?:site\.js|app\.css))"', r'\1?v='+TAG+'"', h)   # yeni sürüm hemen görünsün
 open(OUT+'/index.html', 'w').write(h)
-sw = open(OUT+'/sw.js').read(); open(OUT+'/sw.js', 'w').write(sub(sw, '__VERSION__', V['name']+'-'+os.environ.get('GITHUB_RUN_NUMBER', '0')))
+sw = open(OUT+'/sw.js').read(); open(OUT+'/sw.js', 'w').write(sub(sw, '__VERSION__', TAG))
 
 def get(u, ms=60):
     for k in range(4):
