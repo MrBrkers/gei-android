@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GEI Earthquake</string>
+    <color name="bg">#10232D</color>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/abyss</item>
+        <item name="android:colorBackground">@color/abyss</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/abyss</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+    <color name="abyss">#0A161D</color>
+    <color name="accent">#F7A83B</color>
+</resources>

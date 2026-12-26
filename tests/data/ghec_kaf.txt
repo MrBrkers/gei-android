@@ -1,0 +1,23 @@
+# GEM Global Historical Earthquake Catalogue, v1.0, CC BY-SA 3.0 - test icin secilmis satirlar
+#
+En	Source	Year	Mo	Da	Ho	Mi	Se	Area	Lat	Lon	LatUnc	LonUnc	EpDet	Dep	Io	Msource	M	MUnc	MType	MDet	MDPSource	MDPn	MDPIx	MDPsc	Remarks	GEHid
+1033.1205000	Ambraseys and Jackson, 1998	1033	12	05				Jordan	32.500	35.500						Ambraseys and Jackson, 1998	7.40		s							1
+1045.0000000	Ambraseys and Jackson, 1998	1045	04	05				Erzinc.	40.000	38.000						Ambraseys and Jackson, 1998	7.40		s							2
+1050.0804000	Ambraseys and Jackson, 1998	1050	08	05				Cankiri	41.000	33.500						Ambraseys and Jackson, 1998	7.40		s							3
+1063.0923000	Stucchi et al., 2012	1063	09	23				Sea of Marmara	40.867	27.411						Stucchi et al., 2012	7.14		w							4
+1254.1014000	Ambraseys and Jackson, 1998	1254	10	11				Susehri	40.000	39.000						Ambraseys and Jackson, 1998	7.40		s							5
+1268.0000010	Shebalin and Tatevossian, 1997	1268						Turkey	39.800	40.000					9-10	Shebalin and Tatevossian, 1997	7.20		s							6
+1354.0301170	Stucchi et al., 2012	1354	03	01				Sea of Marmara	40.525	26.846					10	Stucchi et al., 2012	7.06		w							7
+1457.0423000	Shebalin and Tatevossian, 1997	1457	04					Turkey	39.900	40.400					9-10	Shebalin and Tatevossian, 1997	7.60		s							8
+1509.0910000	Stucchi et al., 2012	1509	09	10				Istanbul	41.022	28.786					10	Stucchi et al., 2012	7.14		w							9
+1659.0217000	Stucchi et al., 2012	1659	02	17				Redestos	40.713	27.256						Stucchi et al., 2012	7.10		w							10
+1666.1113090	Shebalin and Tatevossian, 1997	1666	11	13				Turkey	39.700	39.500					10	Shebalin and Tatevossian, 1997	7.50		s							11
+1668.0817000	Ambraseys and Jackson, 1998	1668	08	17				Amasya	40.500	36.000						Ambraseys and Jackson, 1998	7.90		s							12
+1719.0525000	Stucchi et al., 2012	1719	05	25				Izmit	40.733	29.777					9-10	Stucchi et al., 2012	6.75		w							13
+1737.0306170	Stucchi et al., 2012	1737	03	06				Ezine	40.224	26.966					10	Stucchi et al., 2012	7.36		w							14
+1766.0522000	Stucchi et al., 2012	1766	05	22				Istanbul	40.837	29.463					8	Stucchi et al., 2012	6.76		w							15
+1766.0805000	Stucchi et al., 2012	1766	08	05				Marmara Sea	40.665	27.108						Stucchi et al., 2012	7.08		w							16
+1784	Ambraseys, 1997b	1784	07	18				Elmali	39.500	40.200						Ambraseys, 1997b	7.60		s							6895
+1789	Ambraseys and Jackson, 1998	1789	05	28				Elazig	38.800	39.500						Ambraseys and Jackson, 1998	7.00		s							7695
+1855	Stucchi et al., 2012	1855	02	28				Proussa	40.183	29.067					9-10	Stucchi et al., 2012	7.02		w							2833
+1866	Ambraseys, 1997b	1866	05	12				Gonek	39.200	41.000						Ambraseys, 1997b	7.20		s							5375

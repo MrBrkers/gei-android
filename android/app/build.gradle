@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' version '8.7.3' }
+
+def ver = new groovy.json.JsonSlurper().parse(file('../../version.json'))
+
+android {
+    namespace 'app.gei.earthquake'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.gei.earthquake'
+        minSdk 24
+        targetSdk 34
+        versionCode ver.code
+        versionName ver.name
+    }
+    // The signing key is never stored in the repository. CI passes its path in GEI_KEYSTORE (from a GitHub secret);
+    // the file itself is the secret, its password is only a format requirement.
+    def ks = System.getenv('GEI_KEYSTORE')
+    if (ks) signingConfigs {
+        gei {
+            storeFile file(ks); storeType 'pkcs12'
+            storePassword 'gei'; keyAlias 'gei'; keyPassword 'gei'
+            enableV1Signing false; enableV2Signing true
+        }
+    }
+    buildTypes { release { if (ks) signingConfig signingConfigs.gei; minifyEnabled false } }
+    sourceSets { main { assets.srcDirs = ['../../web'] } }
+    lint { checkReleaseBuilds false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

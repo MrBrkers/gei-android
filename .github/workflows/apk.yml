@@ -1,0 +1,41 @@
+name: APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the models
+        run: |
+          node tests/models.test.js tests/data/gcmt_1976_2013.csv tests/data/usgs_2018-02_hafta.json
+          node tests/history.test.js
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Build
+        env: { GEI_SIGNING_KEY: '${{ secrets.GEI_SIGNING_KEY }}' }
+        run: |
+          if [ -n "$GEI_SIGNING_KEY" ]; then
+            printf '%s' "$GEI_SIGNING_KEY" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/gei.p12"
+            GEI_KEYSTORE="$RUNNER_TEMP/gei.p12" gradle -p android assembleRelease --no-daemon
+            cp android/app/build/outputs/apk/release/app-release.apk GEI-Earthquake.apk; rm "$RUNNER_TEMP/gei.p12"
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "No GEI_SIGNING_KEY secret: building a debug APK, no release."
+            gradle -p android assembleDebug --no-daemon
+            cp android/app/build/outputs/apk/debug/app-debug.apk GEI-Earthquake.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with: { name: GEI-Earthquake, path: GEI-Earthquake.apk }
+      - name: Publish a release for the phone
+        if: env.SIGNED == '1'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          T="v$(node -p "require('./version.json').name")-${{ github.run_number }}"
+          gh release create "$T" GEI-Earthquake.apk --title "GEI $T" --notes "$(git log -1 --pretty=%B)"
