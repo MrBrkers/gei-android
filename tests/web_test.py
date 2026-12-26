@@ -22,7 +22,7 @@ async def main():
         await b.close(); print('HATALAR', bad)
         srv2 = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), functools.partial(Q, directory=SITE)); threading.Thread(target=srv2.serve_forever, daemon=True).start()
         b = await pw.chromium.launch(args=['--disable-gpu', '--disable-3d-apis']); c, p = await pg(b, S['W18'], 390, 844, True); assert 'hardware acceleration' in await p.inner_text('#map')
-        await p.click('[data-t=list]'); await p.wait_for_selector('#sbody [data-q]'); assert '-0 km' not in await p.inner_text('#sbody'); await p.click('#sbody [data-q]'); await p.wait_for_selector('#sols'); print('3B olmadan ayrıntı açıldı')
+        await p.click('[data-t=list]'); await p.wait_for_selector('#sbody [data-q]'); assert '-0 km' not in await p.inner_text('#sbody'); await p.click('#sbody [data-q]'); await p.wait_for_selector('#sols'); assert not await p.query_selector('[data-isc]'); print('3B olmadan ayrıntı açıldı')
         await p.evaluate("GEIApp.fault(GEI.faults.find(f=>f.id==='ME_TRCS001'))"); await p.wait_for_timeout(300); print((await p.inner_text('#stitle'))); await p.evaluate("GEIHistory.open(GEI.systems[0])"); await p.wait_for_selector('#hu'); await p.click('#bLayers'); await p.wait_for_timeout(200)
         await b.close(); print('HATALAR (3B yok)', bad); srv2.shutdown(); assert not bad
 asyncio.run(main())

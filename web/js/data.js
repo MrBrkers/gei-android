@@ -24,8 +24,8 @@
     scope: { name: 'EarthScope GNSS', role: ($en ? 'GNSS observation archive' : 'GNSS gözlem arşivi'), lic: ($en ? 'EarthScope terms' : 'EarthScope koşulları'), url: 'https://www.earthscope.org/', state: 'off', note: ($en ? 'Not connected. Needs an account and an access key. GNSS velocities come from NGL for now.' : 'Bağlı değil. Hesap ve erişim anahtarı ister. GNSS hızları şimdilik NGL kaynağından geliyor.') }
   };
   /* Web sürümünde canlı sınandı (26.12.2026): bu sunucular web sayfalarının okumasına izin vermiyor. */
-  const noWeb = k => { S[k].state = 'off'; S[k].note = $en ? 'Not connected in the browser: this server does not let web pages read its data. It works in the Android app.' : 'Tarayıcıda bağlı değil: bu sunucu web sayfalarının veriyi okumasına izin vermiyor. Android uygulamasında çalışır.'; };
-  if (D.web) ['ngl'].forEach(noWeb);
+  const noWeb = k => { S[k].state = 'off'; S[k].note = $en ? 'Not connected in the browser: this server does not let web pages read its data. The Android app has no such limit.' : 'Tarayıcıda bağlı değil: bu sunucu web sayfalarının veriyi okumasına izin vermiyor. Android uygulamasında bu kısıt yok.'; };
+  if (D.web) ['ngl', 'isc'].forEach(noWeb);
   const L = []; D.onStatus = f => L.push(f); const emit = () => L.forEach(f => f());
   async function get(id, url, ms) {
     if (S[id].state === 'off') throw new Error(S[id].name + ': ' + S[id].note);
