@@ -23,8 +23,12 @@
     insar: { name: 'Sentinel-1 InSAR', role: ($en ? 'Satellite ground deformation' : 'Uydu yer deformasyonu'), lic: 'Copernicus / NASA Earthdata', url: 'https://www.earthdata.nasa.gov/', state: 'off', note: ($en ? 'Not connected. Needs an Earthdata account and a SAR processing server; it cannot be produced on a phone or in a browser.' : 'Bağlı değil. Earthdata hesabı ve SAR işleyen bir sunucu ister; telefonda ya da tarayıcıda üretilemez.') },
     scope: { name: 'EarthScope GNSS', role: ($en ? 'GNSS observation archive' : 'GNSS gözlem arşivi'), lic: ($en ? 'EarthScope terms' : 'EarthScope koşulları'), url: 'https://www.earthscope.org/', state: 'off', note: ($en ? 'Not connected. Needs an account and an access key. GNSS velocities come from NGL for now.' : 'Bağlı değil. Hesap ve erişim anahtarı ister. GNSS hızları şimdilik NGL kaynağından geliyor.') }
   };
+  /* Web sürümünde canlı sınandı (26.12.2026): bu sunucular web sayfalarının okumasına izin vermiyor. */
+  const noWeb = k => { S[k].state = 'off'; S[k].note = $en ? 'Not connected in the browser: this server does not let web pages read its data. It works in the Android app.' : 'Tarayıcıda bağlı değil: bu sunucu web sayfalarının veriyi okumasına izin vermiyor. Android uygulamasında çalışır.'; };
+  if (D.web) ['ngl'].forEach(noWeb);
   const L = []; D.onStatus = f => L.push(f); const emit = () => L.forEach(f => f());
   async function get(id, url, ms) {
+    if (S[id].state === 'off') throw new Error(S[id].name + ': ' + S[id].note);
     const s = S[id], t0 = performance.now(), c = new AbortController(), to = setTimeout(() => c.abort(), ms || 30000); s.state = 'busy'; emit();
     try {
       const r = await fetch(url, { signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); if (r.status === 204) { s.state = 'ok'; s.err = null; s.last = Date.now(); return ''; }

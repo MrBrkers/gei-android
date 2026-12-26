@@ -48,6 +48,11 @@ if '--mirror' in sys.argv:
     try: old = json.loads(get(URL+'mirror/meta.json'))
     except Exception: old = {}
     for k, f, fn, lic in (('noaa', 'noaa.json', noaa, 'Public domain'), ('ghec', 'ghec.txt', ghec, 'CC BY-SA 3.0, (c) 2013 GEM Foundation, Albini et al. 2013')):
+        # Kaynak sunucuları yormamak için yayındaki kopya 6 günden yeniyse yeniden indirilmez.
+        try:
+            if k in old and (datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(old[k]['at'].replace('Z', '+00:00'))).days < 6:
+                b = get(URL+'mirror/'+f); open(OUT+'/mirror/'+f, 'wb').write(b); meta[k] = {'file': f, 'at': old[k]['at'], 'license': lic}; print(k, 'mevcut kopya', old[k]['at']); continue
+        except Exception as e: print(k, 'mevcut kopya okunamadı', repr(e)[:120])
         try: b = fn(); at = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
         except Exception as e:
             print('::warning::'+k, 'could not be downloaded:', repr(e)[:300])

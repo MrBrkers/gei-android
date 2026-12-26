@@ -33,6 +33,7 @@ Architecture, data schema and roadmap (Turkish): `docs/MIMARI.md`
 
 ## Known limits
 
+- In the browser, GNSS velocities are not available because that server does not allow web pages to read its data. The Android app has them.
 - InSAR is not connected; it needs an Earthdata account and a processing server.
 - ETAS is temporal only and did not clearly beat Poisson in the regions tested so far.
 - Old records are incomplete. Earthquakes are linked to faults by distance only.
