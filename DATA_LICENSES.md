@@ -13,4 +13,6 @@ The MIT License covers the code only. These files keep the license of their sour
 | `tests/data/ghec_kaf.txt` | GEM Global Historical Earthquake Catalogue v1.0, © 2013 GEM Foundation | CC BY-SA 3.0 | Subset |
 | `tests/data/gcmt_1976_2013.csv` | Global CMT, from the pyCSEP repository | BSD 3-Clause, © 2021 University of Southern California | |
 
+The web version also hosts weekly copies of two catalogues under `mirror/`: NOAA/NCEI Significant Earthquake Database (public domain, selected fields) and GEM GHEC v1.0 (unmodified, CC BY-SA 3.0, © 2013 GEM Foundation, Albini et al. 2013).
+
 Data the app downloads while running (USGS, EMSC, ISC, NOAA, GEM GHEC, AHEAD/EPICA, NGL) is not part of this repository and follows each provider's terms.

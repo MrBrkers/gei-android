@@ -11,6 +11,8 @@ Telefonda tek başına çalışan küresel deprem, fay ve olasılık uygulaması
 
 İmza anahtarı depoda yoktur. GitHub derlemesi onu `GEI_SIGNING_KEY` gizli değerinden okur; bu değer yoksa (örneğin çatallanmış depolarda) hata ayıklama APK'sı üretilir. Python betiği kendi geliştirme anahtarını `android/local.p12` olarak oluşturur.
 
+**Tarayıcıda aç: https://mrbrkers.github.io/gei-android/**. Web sürümü `tools/build_site.py --mirror` ile `dist/site` klasörüne üretilir; `.github/workflows/pages.yml` her gönderimde yayınlar ve katalog kopyalarını haftalık yeniler.
+
 ## Test
 
     node tests/models.test.js tests/data/gcmt_1976_2013.csv tests/data/usgs_2018-02_hafta.json

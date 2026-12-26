@@ -11,6 +11,8 @@
 - Yeni bir sunucuya bağlanırken `web/index.html` içindeki CSP `connect-src` satırına ekle.
 - Dışarıdan gelen her metni `E()` ile kaçır.
 
+- Web sürümü: `web/` + `site/` → `tools/build_site.py` → GitHub Pages. `D.web` tarayıcıda çalışıldığını söyler. Tarayıcının okuyamadığı kaynak "bağlı değil" gösterilir; kopyası yalnız lisansı izin veriyorsa sunulur. Denetim: `tests/web_test.py`.
+
 ## Bilimsel kurallar (değişmez)
 - Kesin tarih, saat, büyüklük tahmini iddia edilmez. Sahte veri, sahte animasyon, çalışmayan kaynağı çalışır gösterme yok.
 - Ölçüm, model ve tahmin görsel olarak ayrılır. Kurumların özgün çözümleri `sols[]` içinde ayrı kalır, ortalaması alınmaz.

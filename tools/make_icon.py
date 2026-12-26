@@ -15,3 +15,7 @@ def art(n, r, bg):
     return im.resize((n, n), Image.LANCZOS)
 art(432, 98, (0, 0, 0, 0)).save(f'{out}/ic_fg.png')
 f = art(192, 62, '#10232d'); m = Image.new('L', (768, 768), 0); ImageDraw.Draw(m).rounded_rectangle([16, 16, 752, 752], 170, fill=255); f.putalpha(m.resize((192, 192), Image.LANCZOS)); f.save(f'{out}/ic_launcher.png')
+
+if len(sys.argv) > 2:   # web sürümü simgeleri
+    w = sys.argv[2]; f.save(f'{w}/icon-192.png'); art(512, 150, '#10232d').save(f'{w}/icon-maskable.png'); art(180, 58, '#10232d').convert('RGB').save(f'{w}/icon-touch.png')
+    g = art(512, 165, '#10232d'); m = Image.new('L', (1024, 1024), 0); ImageDraw.Draw(m).rounded_rectangle([20, 20, 1004, 1004], 226, fill=255); g.putalpha(m.resize((512, 512), Image.LANCZOS)); g.save(f'{w}/icon-512.png')

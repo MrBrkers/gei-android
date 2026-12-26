@@ -12,12 +12,16 @@ An Android app for exploring earthquakes, active faults and seismic statistics. 
 
 It does not predict earthquakes. It shows statistical probabilities and says how uncertain they are.
 
+**Open it in your browser: https://mrbrkers.github.io/gei-android/** or [download the Android app](https://github.com/MrBrkers/gei-android/releases/latest).
+
 ## Build
 
 - **GitHub Actions:** every push to `main` runs the tests, builds a signed APK and publishes it under Releases.
 - **Without the Android SDK:** `python3 tools/build_apk.py`, then `python3 tools/verify_apk.py dist/GEI-Earthquake.apk`
 
 The signing key is not in this repository. CI reads it from the `GEI_SIGNING_KEY` secret (a base64 PKCS#12 file with alias and password `gei`); without it, forks still get a debug APK as a build artifact. The Python script creates its own development key in `android/local.p12`.
+
+- **Web version:** `python3 tools/build_site.py --mirror` puts the site in `dist/site`; `.github/workflows/pages.yml` publishes it to GitHub Pages on every push and refreshes the hosted catalogue copies weekly.
 
 ## Test
 

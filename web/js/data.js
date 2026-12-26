@@ -1,7 +1,7 @@
 /* Veri katmanı: her kaynak ayrı modül, ayrı durum kaydı. Kaynakların özgün ölçümleri sols[] içinde korunur. */
 (function () {
   'use strict';
-  const M = window.GEIModels, DAY = 864e5, HOUR = 36e5, D = window.GEI = { DAY, HOUR };
+  const M = window.GEIModels, DAY = 864e5, HOUR = 36e5, D = window.GEI = { DAY, HOUR, web: /^https?:$/.test(location.protocol) };
   const num = v => { const n = typeof v === 'number' ? v : v === null || v === undefined || v === '' ? NaN : Number(v); return isFinite(n) ? n : null; };
   const iso = t => new Date(t).toISOString().slice(0, 19);
 
@@ -20,7 +20,7 @@
     gem: { name: ($en ? 'GEM Active Faults' : 'GEM Aktif Faylar'), role: ($en ? 'Fault geometry and slip rates' : 'Fay geometrisi ve kayma hızları'), lic: 'CC BY-SA 4.0', url: 'https://github.com/GEMScienceTools/gem-global-active-faults', state: 'local', note: ($en ? 'Version bundled in the app' : 'Uygulamaya gömülü sürüm') },
     pb: { name: ($en ? 'PB2002 plate model' : 'PB2002 plaka modeli'), role: ($en ? 'Plate boundaries and relative velocity model' : 'Plaka sınırları ve bağıl hız modeli'), lic: 'ODC-By 1.0, Bird 2003 / Ahlenius', url: 'https://github.com/fraxen/tectonicplates', state: 'local', note: ($en ? 'Version bundled in the app' : 'Uygulamaya gömülü sürüm') },
     ne: { name: 'Natural Earth', role: ($en ? 'Coastlines, borders and cities' : 'Kıyı, sınır ve şehir altlığı'), lic: ($en ? 'Public domain' : 'Kamu malı'), url: 'https://www.naturalearthdata.com/', state: 'local', note: ($en ? 'Version bundled in the app' : 'Uygulamaya gömülü sürüm') },
-    insar: { name: 'Sentinel-1 InSAR', role: ($en ? 'Satellite ground deformation' : 'Uydu yer deformasyonu'), lic: 'Copernicus / NASA Earthdata', url: 'https://www.earthdata.nasa.gov/', state: 'off', note: ($en ? 'Not connected. Needs an Earthdata account and a SAR processing server; it cannot be produced on a phone.' : 'Bağlı değil. Earthdata hesabı ve SAR işleyen bir sunucu ister; telefonda üretilemez.') },
+    insar: { name: 'Sentinel-1 InSAR', role: ($en ? 'Satellite ground deformation' : 'Uydu yer deformasyonu'), lic: 'Copernicus / NASA Earthdata', url: 'https://www.earthdata.nasa.gov/', state: 'off', note: ($en ? 'Not connected. Needs an Earthdata account and a SAR processing server; it cannot be produced on a phone or in a browser.' : 'Bağlı değil. Earthdata hesabı ve SAR işleyen bir sunucu ister; telefonda ya da tarayıcıda üretilemez.') },
     scope: { name: 'EarthScope GNSS', role: ($en ? 'GNSS observation archive' : 'GNSS gözlem arşivi'), lic: ($en ? 'EarthScope terms' : 'EarthScope koşulları'), url: 'https://www.earthscope.org/', state: 'off', note: ($en ? 'Not connected. Needs an account and an access key. GNSS velocities come from NGL for now.' : 'Bağlı değil. Hesap ve erişim anahtarı ister. GNSS hızları şimdilik NGL kaynağından geliyor.') }
   };
   const L = []; D.onStatus = f => L.push(f); const emit = () => L.forEach(f => f());
@@ -29,9 +29,13 @@
     try {
       const r = await fetch(url, { signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); if (r.status === 204) { s.state = 'ok'; s.err = null; s.last = Date.now(); return ''; }
       if (!r.ok) throw new Error('HTTP ' + r.status); const x = await r.text(); s.ms = Math.round(performance.now() - t0); s.kb = Math.round(x.length / 1024); s.last = Date.now(); s.state = 'ok'; s.err = null; return x;
-    } catch (e) { s.state = 'err'; s.err = c.signal.aborted ? ($en ? 'Timed out' : 'Zaman aşımı') : navigator.onLine === false ? ($en ? 'No internet connection' : 'İnternet bağlantısı yok') : /^HTTP/.test(e.message) ? e.message : ($en ? 'Could not reach the server' : 'Sunucuya ulaşılamadı'); s.errAt = Date.now(); throw new Error(s.name + ': ' + s.err); } finally { clearTimeout(to); emit(); }
+    } catch (e) { s.state = 'err'; s.err = c.signal.aborted ? ($en ? 'Timed out' : 'Zaman aşımı') : navigator.onLine === false ? ($en ? 'No internet connection' : 'İnternet bağlantısı yok') : /^HTTP/.test(e.message) ? e.message : D.web && url[0] === 'h' ? ($en ? 'Could not reach the server, or it does not allow web pages to read it' : 'Sunucuya ulaşılamadı ya da web sayfalarının okumasına izin vermiyor') : ($en ? 'Could not reach the server' : 'Sunucuya ulaşılamadı'); s.errAt = Date.now(); throw new Error(s.name + ': ' + s.err); } finally { clearTimeout(to); emit(); }
   }
   D.get = get; D.touch = emit;
+  /* Web sürümü: tarayıcıların doğrudan okuyamadığı ya da çok parçalı kataloglar, GitHub Actions'ın haftalık aldığı kopyadan okunur
+     (tools/build_site.py). Kopya yoksa kaynağın kendisi denenir. Android'de bu yol hiç kullanılmaz. */
+  let man = null; const mirrors = () => man = man || fetch('mirror/meta.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  D.mirror = async id => { if (!D.web) return null; const m = (await mirrors())[id]; if (!m) return null; try { const x = await get(id, 'mirror/' + m.file, 60000); S[id].mir = m.at; return x; } catch (e) { return null; } };
   const json = D.json = (id, x) => { try { return JSON.parse(x); } catch (e) { S[id].state = 'err'; S[id].err = ($en ? 'Could not read the reply' : 'Yanıt okunamadı'); emit(); throw new Error(S[id].name + ($en ? ': could not read the reply' : ': yanıt okunamadı')); } };
 
   /* ---------- doğrulama ---------- */
@@ -69,7 +73,7 @@
   D.gnss = {
     frames: { IGS: ($en ? 'Global (IGS20)' : 'Küresel (IGS20)'), EU: ($en ? 'Eurasia fixed' : 'Avrasya sabit'), NA: ($en ? 'North America fixed' : 'Kuzey Amerika sabit'), AU: ($en ? 'Australia fixed' : 'Avustralya sabit'), PA: ($en ? 'Pacific fixed' : 'Pasifik sabit'), SA: ($en ? 'South America fixed' : 'Güney Amerika sabit') },
     parse(x) { const o = []; x.split('\n').forEach(l => { const c = l.trim().split(/\s+/); if (c.length < 27) return; const v = c.slice(2, 27).map(Number); if (v.some(q => !isFinite(q))) return; let lon = v[23]; while (lon > 180) lon -= 360; while (lon < -180) lon += 360; const s = { id: c[0], t0: v[0], t1: v[1], dur: v[2], e: v[6] * 1e3, n: v[7] * 1e3, u: v[8] * 1e3, se: v[9] * 1e3, sn: v[10] * 1e3, su: v[11] * 1e3, lat: v[22], lon }; if (s.dur >= 2.5 && Math.max(s.se, s.sn) < 2 && Math.hypot(s.e, s.n) < 250 && Math.abs(s.lat) <= 90) o.push(s); }); return o; },
-    async load(fr, force) { const k = 'gnss:' + fr, c = await D.cache.get(k); if (c && !force && Date.now() - c.at < 14 * DAY) { S.ngl.state = 'ok'; S.ngl.n = c.v.length; S.ngl.last = c.at; S.ngl.note = ($en ? 'Copy saved on phone' : 'Telefondaki kopya'); emit(); return { st: c.v, at: c.at, fr }; } try { const a = D.gnss.parse(await get('ngl', 'https://geodesy.unr.edu/gps_timeseries/IGS20/midas/midas.' + fr + '.txt', 180000)); if (!a.length) { S.ngl.state = 'err'; S.ngl.err = ($en ? 'File format not recognised' : 'Dosya biçimi tanınmadı'); emit(); throw new Error(($en ? 'NGL: file format not recognised' : 'NGL: dosya biçimi tanınmadı')); } S.ngl.n = a.length; S.ngl.note = null; emit(); D.cache.set(k, a); return { st: a, at: Date.now(), fr }; } catch (e) { if (c) { S.ngl.note = ($en ? 'Using an old copy' : 'Eski kopya kullanılıyor'); emit(); return { st: c.v, at: c.at, fr, stale: true }; } throw e; } }
+    async load(fr, force) { const k = 'gnss:' + fr, c = await D.cache.get(k); if (c && !force && Date.now() - c.at < 14 * DAY) { S.ngl.state = 'ok'; S.ngl.n = c.v.length; S.ngl.last = c.at; S.ngl.note = ($en ? 'Copy saved on this device' : 'Cihazdaki kopya'); emit(); return { st: c.v, at: c.at, fr }; } try { const a = D.gnss.parse(await get('ngl', 'https://geodesy.unr.edu/gps_timeseries/IGS20/midas/midas.' + fr + '.txt', 180000)); if (!a.length) { S.ngl.state = 'err'; S.ngl.err = ($en ? 'File format not recognised' : 'Dosya biçimi tanınmadı'); emit(); throw new Error(($en ? 'NGL: file format not recognised' : 'NGL: dosya biçimi tanınmadı')); } S.ngl.n = a.length; S.ngl.note = null; emit(); D.cache.set(k, a); return { st: a, at: Date.now(), fr }; } catch (e) { if (c) { S.ngl.note = ($en ? 'Using an old copy' : 'Eski kopya kullanılıyor'); emit(); return { st: c.v, at: c.at, fr, stale: true }; } throw e; } }
   };
 
   /* ---------- coğrafya ---------- */
